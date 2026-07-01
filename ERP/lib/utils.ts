@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(value: number): string {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(value);
 }
 
 export function formatDate(dateStr: string): string {
@@ -62,4 +62,24 @@ export function getMonthRange(): { start: string; end: string } {
 
 export function generateId(): string {
   return `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+export function getPeriodRange(
+  period: string,
+  customStart?: string,
+  customEnd?: string
+): { start: string; end: string } {
+  const now = new Date();
+  const today = now.toISOString().split('T')[0];
+  switch (period) {
+    case 'daily':     return { start: today, end: today };
+    case 'weekly':    return getWeekRange();
+    case 'biweekly':  { const s = new Date(now); s.setDate(now.getDate() - 13); return { start: s.toISOString().split('T')[0], end: today }; }
+    case 'monthly':   return getMonthRange();
+    case 'quarterly': { const s = new Date(now); s.setMonth(now.getMonth() - 3);  return { start: s.toISOString().split('T')[0], end: today }; }
+    case 'semiannual':{ const s = new Date(now); s.setMonth(now.getMonth() - 6);  return { start: s.toISOString().split('T')[0], end: today }; }
+    case 'annual':    { const s = new Date(now); s.setFullYear(now.getFullYear() - 1); return { start: s.toISOString().split('T')[0], end: today }; }
+    case 'custom':    return { start: customStart ?? today, end: customEnd ?? today };
+    default:          return { start: today, end: today };
+  }
 }

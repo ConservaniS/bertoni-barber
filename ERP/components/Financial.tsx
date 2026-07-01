@@ -102,7 +102,7 @@ export default function Financial() {
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#ffffff06" />
             <XAxis dataKey="date" tick={{ fill: '#6b5c40', fontSize: 11 }} axisLine={false} tickLine={false} interval={4} />
-            <YAxis tick={{ fill: '#6b5c40', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `R$${v}`} />
+            <YAxis tick={{ fill: '#6b5c40', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={v => `€${v}`} />
             <Tooltip contentStyle={{ background: '#1e1c18', border: '1px solid rgba(201,168,76,0.3)', borderRadius: 8, color: '#f5f0e8' }}
               formatter={(v: number, name: string) => [formatCurrency(v), name === 'receita' ? 'Receita' : 'Despesa']} />
             <Area type="monotone" dataKey="receita" stroke="#22c55e" strokeWidth={2} fill="url(#fg1)" />
@@ -176,7 +176,7 @@ export default function Financial() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="label-field">Valor (R$)</label>
+                    <label className="label-field">Valor (€)</label>
                     <input className="input-dark" type="number" value={newRecord.amount} onChange={e => setNewRecord({ ...newRecord, amount: e.target.value })} placeholder="0,00" />
                   </div>
                   <div>

@@ -48,9 +48,9 @@ export default function Services() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Serviços Ativos" value={String(active.length)} icon={Scissors} />
-        <StatCard label="Serviço + Caro" value={formatCurrency(Math.max(...services.map(s => s.price), 0))} icon={DollarSign} />
-        <StatCard label="Serviço + Rápido" value={`${Math.min(...services.map(s => s.duration), 999)} min`} icon={Clock} />
-        <StatCard label="Preço Médio" value={formatCurrency(services.length > 0 ? services.reduce((s, sv) => s + sv.price, 0) / services.length : 0)} icon={DollarSign} />
+        <StatCard label="Serviço + Caro"   value={formatCurrency(services.length > 0 ? Math.max(...services.map(s => s.price))    : 0)} icon={DollarSign} />
+        <StatCard label="Serviço + Rápido" value={services.length > 0 ? `${Math.min(...services.map(s => s.duration))} min` : '—'}        icon={Clock} />
+        <StatCard label="Preço Médio"       value={formatCurrency(services.length > 0 ? services.reduce((s, sv) => s + sv.price, 0) / services.length : 0)} icon={DollarSign} />
       </div>
 
       {/* Active services grid */}
@@ -109,7 +109,7 @@ export default function Services() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="label-field">Preço (R$) *</label>
+                    <label className="label-field">Preço (€) *</label>
                     <input className="input-dark" type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="45.00" step="0.01" />
                   </div>
                   <div>

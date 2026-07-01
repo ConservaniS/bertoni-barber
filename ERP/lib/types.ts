@@ -33,6 +33,7 @@ export interface Appointment {
   notes?: string;
   createdAt: string;
   completedAt?: string;
+  source?: string;
 }
 
 export interface Client {
@@ -46,6 +47,9 @@ export interface Client {
   totalVisits: number;
   totalSpent: number;
   lastVisit?: string;
+  firstCutDate?: string;
+  consecutiveVisits?: number; // visits in last 90 days
+  isLoyal?: boolean;          // 3+ visits in last 90 days
   favoriteServices: string[];
 }
 
@@ -53,7 +57,7 @@ export interface Goal {
   id: string;
   type: 'daily' | 'weekly' | 'monthly';
   target: number;
-  period: string; // e.g., "2024-04" for monthly
+  period: string;
 }
 
 export interface FinancialRecord {
@@ -82,7 +86,7 @@ export interface WorkingHours {
   dayOfWeek: number; // 0=Sun, 1=Mon...
   open: boolean;
   start: string; // HH:MM
-  end: string;   // HH:MM
+  end: string;
   slotDuration: number; // minutes
 }
 

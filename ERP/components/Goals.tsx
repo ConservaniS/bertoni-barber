@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { formatCurrency, getTodayStr, getWeekRange, getMonthRange } from '@/lib/utils';
-import { Target, TrendingUp, Edit2, Check, X } from 'lucide-react';
+import { Target, Edit2, Check, X } from 'lucide-react';
 
 export default function Goals() {
   const { goals, financialRecords, updateGoal } = useStore();
@@ -90,7 +90,7 @@ export default function Goals() {
                   <span style={{ color: '#6b5c40' }}>Meta</span>
                   {editing === goal.id ? (
                     <div className="flex items-center gap-1">
-                      <span style={{ color: '#6b5c40' }}>R$</span>
+                      <span style={{ color: '#6b5c40' }}>€</span>
                       <input
                         className="w-20 bg-transparent border-b text-right text-sm outline-none"
                         style={{ color: '#f5f0e8', borderColor: color }}

@@ -6,7 +6,6 @@ import Dashboard from './Dashboard';
 import Appointments from './Appointments';
 import Clients from './Clients';
 import Indicators from './Indicators';
-import Goals from './Goals';
 import Rules from './Rules';
 import Financial from './Financial';
 import Services from './Services';
@@ -24,7 +23,6 @@ export default function AppShell() {
       case 'appointments': return <Appointments />;
       case 'clients':      return <Clients />;
       case 'indicators':   return <Indicators />;
-      case 'goals':        return <Goals />;
       case 'rules':        return currentUser?.role === 'admin' ? <Rules /> : <AccessDenied />;
       case 'financial':    return <Financial />;
       case 'services':     return <Services />;
@@ -34,7 +32,7 @@ export default function AppShell() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: '#0d0d0d' }}>
+    <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
@@ -48,7 +46,7 @@ export default function AppShell() {
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Mobile topbar */}
-        <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b" style={{ background: '#1a1a1a', borderColor: 'rgba(201,168,76,0.15)' }}>
+        <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b" style={{ background: 'var(--topbar)', borderColor: 'rgba(201,168,76,0.15)' }}>
           <button onClick={() => setSidebarOpen(true)} style={{ color: '#c9a84c' }}>
             <Menu size={22} />
           </button>

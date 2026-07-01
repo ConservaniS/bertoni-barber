@@ -1,7 +1,7 @@
 'use client';
 import { useStore } from '@/lib/store';
 import {
-  LayoutDashboard, Calendar, Users, BarChart2, Target,
+  LayoutDashboard, Calendar, Users, BarChart2,
   ShieldCheck, DollarSign, Scissors, Settings, LogOut, X
 } from 'lucide-react';
 
@@ -10,7 +10,6 @@ const NAV_ITEMS = [
   { id: 'appointments', label: 'Agendamentos',     icon: Calendar,        adminOnly: false },
   { id: 'clients',      label: 'Clientes',         icon: Users,           adminOnly: false },
   { id: 'indicators',   label: 'Indicadores',      icon: BarChart2,       adminOnly: false },
-  { id: 'goals',        label: 'Metas',            icon: Target,          adminOnly: false },
   { id: 'financial',    label: 'Financeiro',        icon: DollarSign,      adminOnly: false },
   { id: 'services',     label: 'Serviços',         icon: Scissors,        adminOnly: false },
   { id: 'rules',        label: 'Regras',           icon: ShieldCheck,     adminOnly: true  },
@@ -20,7 +19,7 @@ const NAV_ITEMS = [
 interface Props { onClose?: () => void; }
 
 export default function Sidebar({ onClose }: Props) {
-  const { activeTab, setActiveTab, currentUser, logout } = useStore();
+  const { activeTab, setActiveTab, currentUser, logout, newBookingCount, clearNewBookings } = useStore();
 
   const visibleItems = NAV_ITEMS.filter(item =>
     !item.adminOnly || currentUser?.role === 'admin'
@@ -28,12 +27,13 @@ export default function Sidebar({ onClose }: Props) {
 
   const handleNav = (id: string) => {
     setActiveTab(id);
+    if (id === 'appointments') clearNewBookings();
     onClose?.();
   };
 
   return (
     <aside className="flex flex-col h-full w-64 lg:w-60 xl:w-64"
-      style={{ background: 'linear-gradient(180deg, #161410 0%, #111009 100%)', borderRight: '1px solid rgba(201,168,76,0.15)' }}>
+      style={{ background: 'linear-gradient(180deg, var(--sidebar-from) 0%, var(--sidebar-to) 100%)', borderRight: '1px solid rgba(201,168,76,0.15)' }}>
 
       {/* Header */}
       <div className="px-5 py-6 border-b" style={{ borderColor: 'rgba(201,168,76,0.1)' }}>
@@ -87,6 +87,12 @@ export default function Sidebar({ onClose }: Props) {
             >
               <Icon size={18} className="shrink-0" />
               <span>{item.label}</span>
+              {item.id === 'appointments' && newBookingCount > 0 && (
+                <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-xs font-bold"
+                  style={{ background: '#c9a84c', color: '#0d0d0d', fontSize: '11px' }}>
+                  {newBookingCount > 9 ? '9+' : newBookingCount}
+                </span>
+              )}
               {item.adminOnly && (
                 <span className="ml-auto text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(201,168,76,0.1)', color: '#c9a84c60', fontSize: '10px' }}>
                   ADM

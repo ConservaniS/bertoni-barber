@@ -1,11 +1,39 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStore } from '@/lib/store';
 import { Settings as SettingsIcon, User, Shield, Palette, Database, Scissors } from 'lucide-react';
+
+const THEMES = [
+  { key: 'dark',    name: 'Premium Dark',  desc: 'Preto fosco com detalhes dourados',   colors: ['#0d0d0d', '#1e1c18', '#c9a84c'] },
+  { key: 'classic', name: 'Classic Brown', desc: 'Tons amadeirados e marrom escuro',    colors: ['#130d06', '#2a1a08', '#d4a96a'] },
+  { key: 'slate',   name: 'Modern Slate',  desc: 'Cinza sofisticado com acentos cobre', colors: ['#0b0d14', '#1a1d2e', '#b87333'] },
+] as const;
+
+type ThemeKey = typeof THEMES[number]['key'];
+
+function applyTheme(key: ThemeKey) {
+  if (key === 'dark') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', key);
+  }
+  localStorage.setItem('erp-theme', key);
+}
 
 export default function Settings() {
   const { currentUser } = useStore();
   const [tab, setTab] = useState<'profile' | 'appearance' | 'system'>('profile');
+  const [activeTheme, setActiveTheme] = useState<ThemeKey>('dark');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('erp-theme') as ThemeKey | null;
+    if (saved && THEMES.some(t => t.key === saved)) setActiveTheme(saved);
+  }, []);
+
+  const handleTheme = (key: ThemeKey) => {
+    applyTheme(key);
+    setActiveTheme(key);
+  };
 
   const tabs = [
     { id: 'profile' as const, label: 'Perfil', icon: User },
@@ -96,29 +124,38 @@ export default function Settings() {
 
       {tab === 'appearance' && (
         <div className="card-surface p-6 space-y-5">
-          <h3 className="font-medium" style={{ color: '#f5f0e8' }}>Tema Visual</h3>
+          <div>
+            <h3 className="font-medium" style={{ color: '#f5f0e8' }}>Tema Visual</h3>
+            <p className="text-xs mt-1" style={{ color: '#6b5c40' }}>Clique num tema para aplicar imediatamente — a preferência é guardada automaticamente</p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              { name: 'Premium Dark', desc: 'Tema atual — preto fosco com detalhes dourados', active: true, colors: ['#0d0d0d', '#c9a84c', '#b87333'] },
-              { name: 'Classic Brown', desc: 'Tons amadeirados e marrom escuro', active: false, colors: ['#1a0f07', '#d4a96a', '#8B5A2B'] },
-              { name: 'Modern Slate', desc: 'Cinza sofisticado com acentos cobre', active: false, colors: ['#1a1a24', '#b87333', '#6b7280'] },
-            ].map(theme => (
-              <div key={theme.name}
-                className="p-4 rounded-xl cursor-pointer transition-all"
-                style={{
-                  background: theme.active ? 'rgba(201,168,76,0.1)' : 'rgba(255,255,255,0.04)',
-                  border: theme.active ? '2px solid rgba(201,168,76,0.5)' : '1px solid rgba(255,255,255,0.08)',
-                }}>
-                <div className="flex gap-2 mb-3">
-                  {theme.colors.map(c => (
-                    <div key={c} className="w-6 h-6 rounded-full" style={{ background: c, border: '1px solid rgba(255,255,255,0.1)' }} />
-                  ))}
-                </div>
-                <p className="font-medium text-sm" style={{ color: theme.active ? '#c9a84c' : '#f5f0e8' }}>{theme.name}</p>
-                <p className="text-xs mt-1" style={{ color: '#6b5c40' }}>{theme.desc}</p>
-                {theme.active && <p className="text-xs mt-2" style={{ color: '#c9a84c' }}>✓ Ativo</p>}
-              </div>
-            ))}
+            {THEMES.map(theme => {
+              const isActive = activeTheme === theme.key;
+              return (
+                <button
+                  key={theme.key}
+                  onClick={() => handleTheme(theme.key)}
+                  className="p-4 rounded-xl cursor-pointer transition-all text-left w-full"
+                  style={{
+                    background: isActive ? 'rgba(201,168,76,0.1)' : 'rgba(255,255,255,0.04)',
+                    border: isActive ? '2px solid rgba(201,168,76,0.5)' : '1px solid rgba(255,255,255,0.08)',
+                    transform: isActive ? 'scale(1.02)' : 'scale(1)',
+                  }}>
+                  <div className="flex gap-2 mb-3">
+                    {theme.colors.map(c => (
+                      <div key={c} className="w-7 h-7 rounded-full" style={{ background: c, border: '1px solid rgba(255,255,255,0.15)' }} />
+                    ))}
+                  </div>
+                  <p className="font-medium text-sm" style={{ color: isActive ? '#c9a84c' : '#f5f0e8' }}>{theme.name}</p>
+                  <p className="text-xs mt-1" style={{ color: '#6b5c40' }}>{theme.desc}</p>
+                  {isActive && (
+                    <p className="text-xs mt-2 flex items-center gap-1.5" style={{ color: '#c9a84c' }}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" /> Ativo
+                    </p>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -141,7 +178,7 @@ export default function Settings() {
                 ['Versão', '1.0.0'],
                 ['Desenvolvido para', 'Davi Bertoni — Barbeiro desde 1998'],
                 ['Plataforma', 'Next.js + React + TailwindCSS'],
-                ['Armazenamento', 'Local Storage (pronto para API)'],
+                ['Base de dados', 'Supabase (PostgreSQL)'],
                 ['Última atualização', new Date().toLocaleDateString('pt-BR')],
               ].map(([label, value]) => (
                 <div key={String(label)} className="flex justify-between py-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
@@ -153,20 +190,19 @@ export default function Settings() {
           </div>
 
           <div className="card-surface p-6">
-            <h3 className="font-medium mb-3" style={{ color: '#f5f0e8' }}>Integração com API</h3>
+            <h3 className="font-medium mb-3" style={{ color: '#f5f0e8' }}>Integração com Site</h3>
             <p className="text-sm mb-4" style={{ color: '#6b5c40' }}>
-              O sistema está preparado para integração automática com o site da barbearia. Os agendamentos poderão ser recebidos automaticamente via API REST.
+              Os serviços criados no ERP aparecem automaticamente na página de agendamento do site. As marcações do site chegam em tempo real na agenda do ERP.
             </p>
-            <div className="p-3 rounded-xl font-mono text-xs" style={{ background: 'rgba(255,255,255,0.04)', color: '#a09070', border: '1px solid rgba(255,255,255,0.08)' }}>
-              POST /api/appointments<br />
-              GET  /api/appointments?date=YYYY-MM-DD<br />
-              PUT  /api/appointments/:id<br />
-              GET  /api/clients<br />
-              GET  /api/financial/summary
-            </div>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-yellow-400" />
-              <span className="text-xs" style={{ color: '#6b5c40' }}>API em modo de desenvolvimento — pronta para conexão</span>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                <span className="text-xs" style={{ color: '#22c55e' }}>Integração ativa via Supabase Realtime</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-green-400" />
+                <span className="text-xs" style={{ color: '#22c55e' }}>Serviços sincronizados automaticamente com o site</span>
+              </div>
             </div>
           </div>
         </div>

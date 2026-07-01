@@ -1,17 +1,16 @@
 'use client';
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
-import { Service, Barber } from '@/lib/types';
+import { Barber } from '@/lib/types';
 import { formatCurrency, generateId, getDayName } from '@/lib/utils';
-import { Plus, Edit2, Trash2, Check, X, ShieldCheck, Clock, Users, Scissors, DollarSign } from 'lucide-react';
+import { Plus, Edit2, Trash2, Check, X, ShieldCheck, Clock, Users, DollarSign } from 'lucide-react';
 
-type Section = 'services' | 'hours' | 'barbers' | 'goals';
+type Section = 'hours' | 'barbers' | 'goals';
 
 export default function Rules() {
-  const [section, setSection] = useState<Section>('services');
+  const [section, setSection] = useState<Section>('hours');
 
   const sections = [
-    { id: 'services' as Section, label: 'Serviços & Preços', icon: Scissors },
     { id: 'hours' as Section, label: 'Horários', icon: Clock },
     { id: 'barbers' as Section, label: 'Barbeiros', icon: Users },
     { id: 'goals' as Section, label: 'Metas', icon: DollarSign },
@@ -45,126 +44,9 @@ export default function Rules() {
         ))}
       </div>
 
-      {section === 'services' && <ServicesSection />}
       {section === 'hours' && <HoursSection />}
       {section === 'barbers' && <BarbersSection />}
       {section === 'goals' && <GoalsSection />}
-    </div>
-  );
-}
-
-function ServicesSection() {
-  const { services, addService, updateService, deleteService } = useStore();
-  const [editing, setEditing] = useState<string | null>(null);
-  const [editData, setEditData] = useState<Partial<Service>>({});
-  const [showNew, setShowNew] = useState(false);
-  const [newSvc, setNewSvc] = useState({ name: '', price: '', duration: '30' });
-
-  const startEdit = (svc: Service) => { setEditing(svc.id); setEditData({ ...svc }); };
-  const saveEdit = () => { if (editing) { updateService(editing, editData); setEditing(null); } };
-
-  return (
-    <div className="card-surface overflow-hidden">
-      <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: 'rgba(201,168,76,0.1)' }}>
-        <h3 className="font-medium" style={{ color: '#f5f0e8' }}>Tabela de Serviços e Preços</h3>
-        <button onClick={() => setShowNew(!showNew)} className="btn-gold flex items-center gap-2 text-sm py-2">
-          <Plus size={15} /> Novo Serviço
-        </button>
-      </div>
-
-      {showNew && (
-        <div className="p-5 border-b" style={{ borderColor: 'rgba(201,168,76,0.1)', background: 'rgba(201,168,76,0.04)' }}>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="label-field">Nome do Serviço</label>
-              <input className="input-dark" value={newSvc.name} onChange={e => setNewSvc({ ...newSvc, name: e.target.value })} placeholder="Ex: Corte Masculino" />
-            </div>
-            <div>
-              <label className="label-field">Preço (R$)</label>
-              <input className="input-dark" type="number" value={newSvc.price} onChange={e => setNewSvc({ ...newSvc, price: e.target.value })} placeholder="0,00" />
-            </div>
-            <div>
-              <label className="label-field">Duração (min)</label>
-              <input className="input-dark" type="number" value={newSvc.duration} onChange={e => setNewSvc({ ...newSvc, duration: e.target.value })} placeholder="30" />
-            </div>
-          </div>
-          <div className="flex gap-3 mt-4">
-            <button onClick={() => setShowNew(false)} className="btn-ghost text-sm py-2">Cancelar</button>
-            <button
-              onClick={() => {
-                if (newSvc.name && newSvc.price) {
-                  addService({ id: generateId(), name: newSvc.name, price: parseFloat(newSvc.price), duration: parseInt(newSvc.duration) || 30, active: true });
-                  setNewSvc({ name: '', price: '', duration: '30' });
-                  setShowNew(false);
-                }
-              }}
-              className="btn-gold text-sm py-2">
-              Adicionar
-            </button>
-          </div>
-        </div>
-      )}
-
-      <table className="w-full text-sm">
-        <thead>
-          <tr style={{ borderBottom: '1px solid rgba(201,168,76,0.1)' }}>
-            {['Serviço', 'Preço', 'Duração', 'Status', ''].map(h => (
-              <th key={h} className="text-left px-5 py-3 text-xs font-medium uppercase tracking-wide" style={{ color: '#6b5c40' }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {services.map(svc => (
-            <tr key={svc.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-              <td className="px-5 py-3">
-                {editing === svc.id ? (
-                  <input className="input-dark text-sm py-1" value={editData.name ?? ''} onChange={e => setEditData({ ...editData, name: e.target.value })} />
-                ) : (
-                  <span style={{ color: '#f5f0e8' }}>{svc.name}</span>
-                )}
-              </td>
-              <td className="px-5 py-3">
-                {editing === svc.id ? (
-                  <input className="input-dark text-sm py-1 w-24" type="number" value={editData.price ?? ''} onChange={e => setEditData({ ...editData, price: parseFloat(e.target.value) })} />
-                ) : (
-                  <span style={{ color: '#c9a84c' }}>{formatCurrency(svc.price)}</span>
-                )}
-              </td>
-              <td className="px-5 py-3">
-                {editing === svc.id ? (
-                  <input className="input-dark text-sm py-1 w-20" type="number" value={editData.duration ?? ''} onChange={e => setEditData({ ...editData, duration: parseInt(e.target.value) })} />
-                ) : (
-                  <span style={{ color: '#a09070' }}>{svc.duration} min</span>
-                )}
-              </td>
-              <td className="px-5 py-3">
-                <button onClick={() => updateService(svc.id, { active: !svc.active })}
-                  className="text-xs px-3 py-1 rounded-full"
-                  style={{
-                    background: svc.active ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                    border: svc.active ? '1px solid rgba(34,197,94,0.3)' : '1px solid rgba(239,68,68,0.3)',
-                    color: svc.active ? '#22c55e' : '#ef4444',
-                  }}>
-                  {svc.active ? 'Ativo' : 'Inativo'}
-                </button>
-              </td>
-              <td className="px-5 py-3">
-                {editing === svc.id ? (
-                  <div className="flex gap-2">
-                    <button onClick={saveEdit} style={{ color: '#22c55e' }}><Check size={16} /></button>
-                    <button onClick={() => setEditing(null)} style={{ color: '#ef4444' }}><X size={16} /></button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <button onClick={() => startEdit(svc)} style={{ color: '#a09070' }}><Edit2 size={15} /></button>
-                    <button onClick={() => deleteService(svc.id)} style={{ color: '#6b5c40' }}><Trash2 size={15} /></button>
-                  </div>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }
@@ -314,7 +196,7 @@ function GoalsSection() {
               <div className="flex items-center gap-3">
                 {isEditing ? (
                   <>
-                    <span style={{ color: '#6b5c40' }}>R$</span>
+                    <span style={{ color: '#6b5c40' }}>€</span>
                     <input
                       className="input-dark w-28 py-1 text-right"
                       value={editing[g.id]}
